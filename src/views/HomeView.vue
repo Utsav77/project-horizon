@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useWebSocket } from '../composables/useWebSocket.js'
+import { useWebSocket } from '../composables/useWebSocket.ts'
 
 // Connect to the server we just created
 useWebSocket('ws://localhost:8080')
