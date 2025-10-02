@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import WatchlistPanel from '@/components/WatchlistPanel.vue'
+import MainChartView from '@/components/MainChartView.vue'
 </script>
 
 <template>
   <main class="dashboard-layout">
     <WatchlistPanel />
     <div class="main-content">
-      <h1>Select a stock to see the chart.</h1>
+      <MainChartView />
     </div>
   </main>
 </template>
@@ -18,6 +19,5 @@ import WatchlistPanel from '@/components/WatchlistPanel.vue'
 }
 .main-content {
   flex-grow: 1;
-  padding: 24px;
 }
 </style>
