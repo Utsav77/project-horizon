@@ -34,6 +34,24 @@ const currentStockData = computed(() => {
   return marketStore.stocks[chartSymbol.value]
 })
 
+const currentStockChange = computed(() => {
+  if (!currentStockData.value || !currentStockData.value.history.length) {
+    return { percent: 0, absolute: 0 }
+  }
+
+  const openPrice = currentStockData.value.history[0]
+  const currentPrice = currentStockData.value.price
+
+  if (openPrice === 0) {
+    return { percent: 0, absolute: 0 }
+  }
+
+  const absolute = currentPrice - openPrice
+  const percent = (absolute / openPrice) * 100
+
+  return { percent, absolute }
+})
+
 // --- Chart Initialization ---
 function initChart() {
   if (chartDom.value) {
@@ -130,20 +148,18 @@ watch(
         <h2 class="current-price">
           {{ currentStockData?.price.toFixed(2) ?? 'Loading...' }}
         </h2>
-        <p class="price-change text-success">+0.00 (0.00%)</p>
+
+        <p
+          class="price-change"
+          :class="currentStockChange.percent >= 0 ? 'text-success' : 'text-danger'"
+        >
+          {{ currentStockChange.absolute.toFixed(2) }}
+          ({{ currentStockChange.percent.toFixed(2) }}%)
+        </p>
       </div>
     </header>
 
     <div ref="chartDom" class="chart-main"></div>
-
-    <footer class="chart-controls">
-      <button class="time-range-btn active">1D</button>
-      <button class="time-range-btn">5D</button>
-      <button class="time-range-btn">1M</button>
-      <button class="time-range-btn">6M</button>
-      <button class="time-range-btn">1Y</button>
-      <button class="time-range-btn">Max</button>
-    </footer>
   </div>
 </template>
 

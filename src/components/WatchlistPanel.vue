@@ -29,7 +29,9 @@ function selectStock(symbol: string) {
           <span class="price">${{ stock.price.toFixed(2) }}</span>
         </div>
         <div class="change-info">
-          <span :class="0 >= 0 ? 'positive' : 'negative'"> 0.00% </span>
+          <span :class="stock.changePercent >= 0 ? 'positive' : 'negative'">
+            {{ stock.changePercent.toFixed(2) }}%
+          </span>
         </div>
       </li>
     </ul>

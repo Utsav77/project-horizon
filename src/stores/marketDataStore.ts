@@ -52,10 +52,19 @@ export const useMarketDataStore = defineStore('marketData', {
     // This transforms our state object into an array for components like TickerBar
     stocksAsArray: (state) => {
       return Object.entries(state.stocks).map(([symbol, data]) => {
+        // Calculate change percentage
+        const openPrice = data.history[0] ?? 0 // Get the first price
+        const currentPrice = data.price
+        let changePercent = 0
+
+        if (openPrice > 0) {
+          changePercent = ((currentPrice - openPrice) / openPrice) * 100
+        }
+
         return {
           symbol: symbol,
           price: data.price,
-          // We can add price change logic here later
+          changePercent: changePercent, // Add the new property
         }
       })
     },
