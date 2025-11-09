@@ -1,29 +1,72 @@
 // src/stores/marketDataStore.ts
+
 import { defineStore } from 'pinia'
-import { ref, type Ref } from 'vue'
 
-// 1. We define an interface for the shape of our stock data.
-// This is the "contract" that our data must follow throughout the app.
+// ... (interfaces remain the same) ...
 export interface StockData {
-  symbol: string
   price: number
-  timestamp: number
+  history: number[]
 }
+export interface MarketDataState {
+  stocks: Record<string, StockData>
+}
+// ...
 
-export const useMarketDataStore = defineStore('marketData', () => {
-  // --- STATE ---
-  // 2. We explicitly type our state. It's a Ref containing a Map where the
-  // key is a string (the stock symbol) and the value is a StockData object.
-  const stocks: Ref<Map<string, StockData>> = ref(new Map())
+export const useMarketDataStore = defineStore('marketData', {
+  state: (): MarketDataState => ({
+    stocks: {},
+  }),
 
-  // --- ACTIONS ---
-  // 3. We type the parameter for our action, ensuring only valid data can be passed.
-  function updateStock(stockData: StockData) {
-    stocks.value.set(stockData.symbol, stockData)
-  }
+  actions: {
+    // ... processIncomingMessage action ...
+    processIncomingMessage(data: { symbol: string; price: number }) {
+      const { symbol, price } = data
 
-  return {
-    stocks,
-    updateStock,
-  }
+      if (!this.stocks[symbol]) {
+        this.stocks[symbol] = {
+          price: price,
+          history: [price],
+        }
+      } else {
+        this.stocks[symbol].price = price
+        this.stocks[symbol].history.push(price)
+        if (this.stocks[symbol].history.length > 50) {
+          // MAX_HISTORY_LENGTH
+          this.stocks[symbol].history.shift()
+        }
+      }
+    },
+  },
+
+  getters: {
+    getStock: (state) => {
+      return (symbol: string): StockData | undefined => state.stocks[symbol]
+    },
+    getStockHistory: (state) => {
+      return (symbol: string): number[] => {
+        return state.stocks[symbol]?.history || []
+      }
+    },
+
+    // ## ADD THIS NEW GETTER ##
+    // This transforms our state object into an array for components like TickerBar
+    stocksAsArray: (state) => {
+      return Object.entries(state.stocks).map(([symbol, data]) => {
+        // Calculate change percentage
+        const openPrice = data.history[0] ?? 0 // Get the first price
+        const currentPrice = data.price
+        let changePercent = 0
+
+        if (openPrice > 0) {
+          changePercent = ((currentPrice - openPrice) / openPrice) * 100
+        }
+
+        return {
+          symbol: symbol,
+          price: data.price,
+          changePercent: changePercent, // Add the new property
+        }
+      })
+    },
+  },
 })

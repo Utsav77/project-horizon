@@ -1,19 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed } from 'vue'
+import { useMarketDataStore } from '@/stores/marketDataStore'
+import { useUiStore } from '@/stores/uiStore' // 1. Import the new UI store
 
-// For now, we use a hardcoded list of stocks.
-const mockWatchlist = [
-  { symbol: 'RELIANCE', price: 2850.75, change: 1.25 },
-  { symbol: 'TCS', price: 3800.0, change: -0.5 },
-  { symbol: 'HDFCBANK', price: 1500.0, change: 0.8 },
-  { symbol: 'INFY', price: 1600.0, change: -2.1 },
-]
+const marketStore = useMarketDataStore()
+const uiStore = useUiStore() // 2. Get the UI store instance
 
-// A ref to keep track of which stock is currently selected.
-const selectedSymbol = ref('RELIANCE')
+const watchlistStocks = computed(() => marketStore.stocksAsArray)
 
 function selectStock(symbol: string) {
-  selectedSymbol.value = symbol
+  // 3. Call the action to update the global state
+  uiStore.selectSymbol(symbol)
 }
 </script>
 
@@ -22,18 +19,18 @@ function selectStock(symbol: string) {
     <h2>Watchlist</h2>
     <ul>
       <li
-        v-for="stock in mockWatchlist"
+        v-for="stock in watchlistStocks"
         :key="stock.symbol"
         @click="selectStock(stock.symbol)"
-        :class="{ selected: stock.symbol === selectedSymbol }"
+        :class="{ selected: stock.symbol === uiStore.selectedSymbol }"
       >
         <div class="symbol-info">
           <span class="symbol">{{ stock.symbol }}</span>
           <span class="price">${{ stock.price.toFixed(2) }}</span>
         </div>
         <div class="change-info">
-          <span :class="stock.change >= 0 ? 'positive' : 'negative'">
-            {{ stock.change.toFixed(2) }}%
+          <span :class="stock.changePercent >= 0 ? 'positive' : 'negative'">
+            {{ stock.changePercent.toFixed(2) }}%
           </span>
         </div>
       </li>
@@ -42,12 +39,15 @@ function selectStock(symbol: string) {
 </template>
 
 <style scoped>
+/* ... (styles from your file are good) ... */
 .watchlist-container {
   width: 300px;
   background-color: #1e1e1e;
   padding: 16px;
   border-right: 1px solid #333;
   color: #fff;
+  /* Ensure it doesn't shrink */
+  flex-shrink: 0;
 }
 h2 {
   margin-top: 0;
