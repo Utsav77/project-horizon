@@ -1,25 +1,33 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
 import TickerBar from '@/components/TickerBar.vue'
-import { useWebSocket } from '@/composables/useWebSocket' // 1. Import the composable
+import { useWebSocket } from '@/composables/useWebSocket'
 
-// 2. Initialize the WebSocket connection at the root of the application.
-// This ensures our data stream is always active, regardless of the current page.
 useWebSocket('ws://localhost:8080')
 </script>
 
 <template>
-  <header>
-    <TickerBar />
-  </header>
+  <div class="app-container">
+    <header>
+      <TickerBar />
+    </header>
 
-  <RouterView />
+    <RouterView />
+  </div>
 </template>
 
 <style scoped>
-/* You can adjust styling here if needed */
+/* Reset these styles to allow full width */
 header {
+  width: 100%;
   line-height: 1.5;
-  max-height: 100vh;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* Force full viewport height */
+  width: 100vw; /* Force full viewport width */
+  overflow: hidden; /* Prevent double scrollbars */
 }
 </style>
