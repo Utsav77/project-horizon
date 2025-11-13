@@ -1,31 +1,36 @@
 <script setup lang="ts">
 import WatchlistPanel from '@/components/WatchlistPanel.vue'
 import MainChartView from '@/components/MainChartView.vue'
-import PortfolioSummary from '@/components/PortfolioSummary.vue' // 1. Import it
+import PortfolioSummary from '@/components/PortfolioSummary.vue'
+import TradeExecutionPanel from '@/components/TradeExecutionPanel.vue' // 1. Import it
 </script>
 
 <template>
   <main class="dashboard-layout">
     <WatchlistPanel />
-    <div class="main-content">
+
+    <div class="center-content">
       <PortfolioSummary />
       <MainChartView />
     </div>
+
+    <TradeExecutionPanel />
   </main>
 </template>
 
 <style scoped>
 .dashboard-layout {
   display: flex;
-  height: calc(100vh - 50px);
+  height: calc(100vh - 50px); /* Full height minus ticker */
+  background-color: #121212;
 }
 
-.main-content {
-  flex-grow: 1;
-  display: flex; /* Make this a flex container */
-  flex-direction: column; /* Stack children vertically */
-  padding: 24px; /* Add some padding to the layout area */
-  background-color: #1e1e1e; /* Ensure background matches */
-  overflow-y: auto; /* Allow scrolling if height exceeds viewport */
+.center-content {
+  flex-grow: 1; /* Takes up remaining space */
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  overflow-y: auto;
+  border-right: 1px solid #333; /* Visual separator */
 }
 </style>
