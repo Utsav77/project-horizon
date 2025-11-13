@@ -4,8 +4,6 @@ import { computed } from 'vue'
 
 const marketStore = useMarketDataStore()
 
-// Use the new getter. It's already an array!
-// We wrap it in a computed() so it remains reactive.
 const tickerStocks = computed(() => marketStore.stocksAsArray)
 </script>
 
@@ -21,7 +19,6 @@ const tickerStocks = computed(() => marketStore.stocksAsArray)
 </template>
 
 <style scoped>
-/* Add your ticker bar styles here */
 .ticker-bar-container {
   width: 100%;
   background-color: #222;
@@ -29,20 +26,40 @@ const tickerStocks = computed(() => marketStore.stocksAsArray)
   padding: 0.5rem 0;
   overflow: hidden;
   white-space: nowrap;
+  position: relative;
 }
 
 .ticker-track {
   display: inline-block;
-  /* You would typically add a scrolling animation here */
+  white-space: nowrap;
+  /* Apply the animation */
+  animation: ticker-scroll 30s linear infinite;
+}
+
+.ticker-track:hover {
+  animation-play-state: paused;
 }
 
 .ticker-item {
   display: inline-block;
-  padding: 0 1.5rem;
+  padding: 0 2rem; /* Add more spacing between items */
 }
 
 .symbol {
   font-weight: 600;
   margin-right: 0.5rem;
+  color: #42d392;
+}
+
+/* Define the animation */
+@keyframes ticker-scroll {
+  0% {
+    /* Start completely off-screen to the right */
+    transform: translateX(100%);
+  }
+  100% {
+    /* End completely off-screen to the left */
+    transform: translateX(-100%);
+  }
 }
 </style>
