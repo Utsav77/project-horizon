@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
 import TickerBar from '@/components/TickerBar.vue'
+import ConnectionStatus from '@/components/ConnectionStatus.vue' // 1. Import it
 import { useWebSocket } from '@/composables/useWebSocket'
 
 useWebSocket('ws://localhost:8080')
@@ -8,6 +9,7 @@ useWebSocket('ws://localhost:8080')
 
 <template>
   <div class="app-container">
+    <ConnectionStatus />
     <header>
       <TickerBar />
     </header>

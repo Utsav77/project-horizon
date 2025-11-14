@@ -25,6 +25,7 @@ const estimatedTotal = computed(() => {
 
 // Check if the trade is valid (for disabling the button)
 const isValidTrade = computed(() => {
+  if (marketStore.connectionStatus !== 'connected') return false
   if (quantity.value <= 0) return false
   if (currentPrice.value <= 0) return false
 
@@ -122,7 +123,7 @@ const formatCurrency = (val: number) =>
         :disabled="!isValidTrade"
         @click="executeTrade"
       >
-        {{ tradeType }} {{ symbol }}
+        {{ marketStore.connectionStatus !== 'connected' ? 'Offline' : tradeType + ' ' + symbol }}
       </button>
 
       <p v-if="feedbackMessage.text" class="feedback" :class="feedbackMessage.type">
