@@ -15,9 +15,10 @@ interface WebSocketMessage {
 }
 
 // --- Reconnection Logic Configuration ---
-const BASE_RECONNECT_DELAY = 1000 // Start at 1 second
-const MAX_RECONNECT_DELAY = 60000 // Using your 6-second max
-// const MAX_RECONNECT_DELAY = 30000 // (Original 30-second cap)
+const BASE_RECONNECT_DELAY = 1000 // 1 second
+const MAX_RECONNECT_DELAY = 30000 // 30 seconds
+// [Point 3] Add max attempts limit
+const MAX_RECONNECT_ATTEMPTS = 10
 
 export function useWebSocket(url: string) {
   const marketDataStore = useMarketDataStore()
@@ -25,6 +26,8 @@ export function useWebSocket(url: string) {
 
   let reconnectAttempts = 0
   let reconnectTimer: number | null = null
+  // [Point 2] Flag to control reconnection logic
+  let shouldReconnect = true
 
   const connect = () => {
     // 1. Clear any timers, so we don't have duplicates
@@ -66,12 +69,24 @@ export function useWebSocket(url: string) {
 
     socket.onclose = () => {
       console.log('ℹ️ WebSocket connection closed.')
-      // 3. Update status on close
+
+      // [Point 2] Check if we should be reconnecting
+      if (!shouldReconnect) {
+        console.log('ℹ️ Intentional disconnect. Not reconnecting.')
+        return
+      }
+
+      // [Point 3] Check max reconnection attempts
+      if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+        console.error(`🛑 Max reconnect attempts (${MAX_RECONNECT_ATTEMPTS}) reached. Stopping.`)
+        marketDataStore.setConnectionStatus('failed')
+        return
+      }
+
       marketDataStore.setConnectionStatus('disconnected')
 
       // --- Exponential Backoff Logic ---
-      reconnectAttempts++
-
+      // We use `reconnectAttempts` (which is 0 on first failure) *before* incrementing
       const delay = Math.min(
         BASE_RECONNECT_DELAY * Math.pow(2, reconnectAttempts),
         MAX_RECONNECT_DELAY,
@@ -81,25 +96,41 @@ export function useWebSocket(url: string) {
       const jitter = Math.random() * 1500
       const reconnectIn = delay + jitter
 
-      console.log(`🔄 Reconnecting in ${(reconnectIn / 1000).toFixed(1)}s...`)
+      // Improve logging
+      console.log(
+        `🔄 Reconnect attempt #${reconnectAttempts + 1} in ${(reconnectIn / 1000).toFixed(1)}s...`,
+      )
 
-      // Schedule the *single* next connection attempt
+      // Increment *after* calculation for the next loop
+      reconnectAttempts++
+
       reconnectTimer = setTimeout(connect, reconnectIn) as unknown as number
     }
   }
 
+  // Create a dedicated disconnect function
+  const disconnect = () => {
+    console.log('ℹ️ Disconnecting WebSocket intentionally...')
+    shouldReconnect = false
+    if (reconnectTimer) {
+      clearTimeout(reconnectTimer)
+      reconnectTimer = null
+    }
+    if (socket) {
+      socket.onclose = null // Prevent onclose handler from firing
+      socket.close()
+      socket = null // Clean up reference
+    }
+  }
+
   onMounted(() => {
+    // Initialize shouldReconnect
+    shouldReconnect = true
     connect()
   })
 
   onUnmounted(() => {
-    // 3. Clean up timers and listeners
-    if (reconnectTimer) {
-      clearTimeout(reconnectTimer)
-    }
-    if (socket) {
-      socket.onclose = null // Prevent reconnect loop on unmount
-      socket.close()
-    }
+    // Call disconnect on unmount
+    disconnect()
   })
 }

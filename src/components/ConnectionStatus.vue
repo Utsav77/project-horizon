@@ -6,17 +6,49 @@ const marketStore = useMarketDataStore()
 
 const status = computed(() => marketStore.connectionStatus)
 const message = computed(() => {
-  if (status.value === 'connecting') return 'Connecting to market data...'
-  if (status.value === 'disconnected') return 'Connection lost. Attempting to reconnect...'
-  return ''
+  switch (status.value) {
+    case 'connecting':
+      return 'Connecting to market data...'
+    case 'disconnected':
+      return 'Connection lost. Attempting to reconnect...'
+    case 'failed':
+      return 'Failed to connect to market data. Please refresh the page.'
+    default:
+      return ''
+  }
+})
+
+const bannerClass = computed(() => {
+  switch (status.value) {
+    case 'connecting':
+      return 'is-connecting'
+    case 'disconnected':
+      return 'is-disconnected'
+    case 'failed':
+      return 'is-failed'
+    default:
+      return ''
+  }
+})
+
+const icon = computed(() => {
+  switch (status.value) {
+    case 'connecting':
+      return '🔄'
+    case 'disconnected':
+      return '⚠️'
+    case 'failed':
+      return '🛑' // Stop sign icon
+    default:
+      return ''
+  }
 })
 </script>
 
 <template>
   <Transition name="slide-down">
-    <div v-if="status !== 'connected'" class="status-banner" :class="status">
-      <span class="icon" v-if="status === 'disconnected'">⚠️</span>
-      <span class="icon" v-if="status === 'connecting'">🔄</span>
+    <div v-if="status !== 'connected'" class="status-banner" :class="bannerClass">
+      <span class="icon">{{ icon }}</span>
       {{ message }}
     </div>
   </Transition>
@@ -39,14 +71,23 @@ const message = computed(() => {
   gap: 8px;
 }
 
-.status-banner.disconnected {
+.is-disconnected {
   background-color: #ff4d4f; /* Red */
   color: white;
 }
 
-.status-banner.connecting {
+.is-connecting {
   background-color: #e6a23c; /* Orange/Yellow */
   color: white;
+}
+
+.is-failed {
+  background-color: #b30000; /* Darker, more permanent red */
+  color: white;
+}
+
+.icon {
+  font-size: 1.1rem;
 }
 
 /* Vue Transition Styles */

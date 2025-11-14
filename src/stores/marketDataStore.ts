@@ -7,14 +7,12 @@ export interface StockData {
 
 export interface MarketDataState {
   stocks: Record<string, StockData>
-  // 1. Add connection status state
-  connectionStatus: 'connecting' | 'connected' | 'disconnected'
+  connectionStatus: 'connecting' | 'connected' | 'disconnected' | 'failed'
 }
 
 export const useMarketDataStore = defineStore('marketData', {
   state: (): MarketDataState => ({
     stocks: {},
-    // 2. Initialize as 'connecting'
     connectionStatus: 'connecting',
   }),
 
@@ -38,13 +36,12 @@ export const useMarketDataStore = defineStore('marketData', {
     },
 
     // 3. Add action to update status
-    setConnectionStatus(status: 'connecting' | 'connected' | 'disconnected') {
+    setConnectionStatus(status: 'connecting' | 'connected' | 'disconnected' | 'failed') {
       this.connectionStatus = status
     },
   },
 
   getters: {
-    // ... existing getters ...
     getStock: (state) => {
       return (symbol: string): StockData | undefined => state.stocks[symbol]
     },
@@ -57,8 +54,7 @@ export const useMarketDataStore = defineStore('marketData', {
     // This transforms our state object into an array for components like TickerBar
     stocksAsArray: (state) => {
       return Object.entries(state.stocks).map(([symbol, data]) => {
-        // Calculate change percentage
-        const openPrice = data.history[0] ?? 0 // Get the first price
+        const openPrice = data.history[0] ?? 0
         const currentPrice = data.price
         let changePercent = 0
 
