@@ -1,24 +1,24 @@
-// src/stores/marketDataStore.ts
-
 import { defineStore } from 'pinia'
 
-// ... (interfaces remain the same) ...
 export interface StockData {
   price: number
   history: number[]
 }
+
 export interface MarketDataState {
   stocks: Record<string, StockData>
+  // 1. Add connection status state
+  connectionStatus: 'connecting' | 'connected' | 'disconnected'
 }
-// ...
 
 export const useMarketDataStore = defineStore('marketData', {
   state: (): MarketDataState => ({
     stocks: {},
+    // 2. Initialize as 'connecting'
+    connectionStatus: 'connecting',
   }),
 
   actions: {
-    // ... processIncomingMessage action ...
     processIncomingMessage(data: { symbol: string; price: number }) {
       const { symbol, price } = data
 
@@ -36,9 +36,15 @@ export const useMarketDataStore = defineStore('marketData', {
         }
       }
     },
+
+    // 3. Add action to update status
+    setConnectionStatus(status: 'connecting' | 'connected' | 'disconnected') {
+      this.connectionStatus = status
+    },
   },
 
   getters: {
+    // ... existing getters ...
     getStock: (state) => {
       return (symbol: string): StockData | undefined => state.stocks[symbol]
     },
@@ -48,7 +54,6 @@ export const useMarketDataStore = defineStore('marketData', {
       }
     },
 
-    // ## ADD THIS NEW GETTER ##
     // This transforms our state object into an array for components like TickerBar
     stocksAsArray: (state) => {
       return Object.entries(state.stocks).map(([symbol, data]) => {
@@ -64,9 +69,12 @@ export const useMarketDataStore = defineStore('marketData', {
         return {
           symbol: symbol,
           price: data.price,
-          changePercent: changePercent, // Add the new property
+          changePercent: changePercent,
         }
       })
     },
+
+    // 4. Helper getter
+    isConnected: (state) => state.connectionStatus === 'connected',
   },
 })
