@@ -3,22 +3,25 @@ import { ref, computed, reactive } from 'vue'
 import { useUiStore } from '@/stores/uiStore'
 import { useMarketDataStore } from '@/stores/marketDataStore'
 import { usePortfolioStore } from '@/stores/portfolioStore'
+import { useCurrency } from '@/composables/useCurrency'
 
 // --- Stores ---
 const uiStore = useUiStore()
 const marketStore = useMarketDataStore()
 const portfolioStore = usePortfolioStore()
+const { formatAsCurrency, formatPaiseAsCurrency } = useCurrency()
 
 // --- Local State ---
 const quantity = ref(1)
 const tradeType = ref<'BUY' | 'SELL'>('BUY')
-const feedbackMessage = reactive({ text: '', type: '' }) // For success/error messages
+const feedbackMessage = reactive({ text: '', type: '' })
 
 // --- Computed Data ---
 const symbol = computed(() => uiStore.selectedSymbol)
+// This is a float (e.g., 895.20)
 const currentPrice = computed(() => marketStore.stocks[symbol.value]?.price ?? 0)
 
-// Calculate estimated total
+// This is also a float, for display
 const estimatedTotal = computed(() => {
   return currentPrice.value * quantity.value
 })
@@ -29,10 +32,11 @@ const isValidTrade = computed(() => {
   if (quantity.value <= 0) return false
   if (currentPrice.value <= 0) return false
 
+  // Compare paise to paise
+  const costInPaise = Math.round(currentPrice.value * 100) * quantity.value
   if (tradeType.value === 'BUY') {
-    return estimatedTotal.value <= portfolioStore.cash
+    return costInPaise <= portfolioStore.cash
   } else {
-    // For SELL, check if they own enough shares
     const holding = portfolioStore.holdings[symbol.value]
     return holding && holding.quantity >= quantity.value
   }
@@ -40,9 +44,10 @@ const isValidTrade = computed(() => {
 
 // --- Actions ---
 function executeTrade() {
-  feedbackMessage.text = '' // Reset message
+  feedbackMessage.text = ''
   let success = false
 
+  // We pass the float price. The store handles conversion.
   if (tradeType.value === 'BUY') {
     success = portfolioStore.buyStock(symbol.value, quantity.value, currentPrice.value)
   } else {
@@ -50,23 +55,20 @@ function executeTrade() {
   }
 
   if (success) {
-    feedbackMessage.text = `Successfully ${tradeType.value === 'BUY' ? 'bought' : 'sold'} ${quantity.value} shares of ${symbol.value}`
+    feedbackMessage.text = `Successfully ${
+      tradeType.value === 'BUY' ? 'bought' : 'sold'
+    } ${quantity.value} shares of ${symbol.value}`
     feedbackMessage.type = 'success'
-    // Optional: Reset quantity after trade
     quantity.value = 1
   } else {
     feedbackMessage.text = tradeType.value === 'BUY' ? 'Insufficient Funds' : 'Insufficient Shares'
     feedbackMessage.type = 'error'
   }
 
-  // Clear message after 3 seconds
   setTimeout(() => {
     feedbackMessage.text = ''
   }, 3000)
 }
-
-const formatCurrency = (val: number) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val)
 </script>
 
 <template>
@@ -75,7 +77,8 @@ const formatCurrency = (val: number) =>
       <h2>Trade {{ symbol }}</h2>
       <div class="live-price">
         <span class="label">Current Price</span>
-        <span class="value">{{ formatCurrency(currentPrice) }}</span>
+        <!-- Use float formatter -->
+        <span class="value">{{ formatAsCurrency(currentPrice) }}</span>
       </div>
     </header>
 
@@ -105,11 +108,11 @@ const formatCurrency = (val: number) =>
       <div class="order-summary">
         <div class="row">
           <span>Estimate Cost</span>
-          <span class="total">{{ formatCurrency(estimatedTotal) }}</span>
+          <span class="total">{{ formatAsCurrency(estimatedTotal) }}</span>
         </div>
         <div class="row" v-if="tradeType === 'BUY'">
           <span>Cash Available</span>
-          <span class="cash">{{ formatCurrency(portfolioStore.cash) }}</span>
+          <span class="cash">{{ formatPaiseAsCurrency(portfolioStore.cash) }}</span>
         </div>
         <div class="row" v-if="tradeType === 'SELL'">
           <span>Shares Owned</span>

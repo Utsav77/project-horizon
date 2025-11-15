@@ -10,54 +10,48 @@ export interface Holding {
 
 // 2. Define the shape of our portfolio state
 export interface PortfolioState {
-  cash: number
-  holdings: Record<string, Holding> // We use a Record (Object) for O(1) access by symbol
+  cash: number // This will now be in paise
+  holdings: Record<string, Holding>
 }
 
 export const usePortfolioStore = defineStore('portfolio', {
-  // 3. Initial State
   state: (): PortfolioState => ({
-    cash: 10000, // Starting balance of $10,000
+    // Store ₹10,000.00 as 1,000,000 paise
+    cash: 1000000,
     holdings: {},
   }),
 
-  // 4. Getters (Computed values)
   getters: {
-    // Calculate the total value of all stocks currently held
+    // This getter now returns an integer (paise)
     totalHoldingsValue(state): number {
       const marketStore = useMarketDataStore()
 
       return Object.values(state.holdings).reduce((total, holding) => {
-        // Get real-time price from the market store. Default to 0 if not found.
         const currentPrice = marketStore.stocks[holding.symbol]?.price ?? 0
-        return total + holding.quantity * currentPrice
+        // Convert price to paise for calculation
+        const priceInPaise = Math.round(currentPrice * 100)
+        return total + holding.quantity * priceInPaise
       }, 0)
     },
 
-    // Total Net Worth (Cash + Stock Value)
+    // This getter also returns an integer (paise)
     totalPortfolioValue(state): number {
       return state.cash + this.totalHoldingsValue
     },
   },
 
-  // 5. Actions (Business Logic)
   actions: {
-    /**
-     * BUY Action
-     * Validates funds and updates cash/holdings.
-     * Returns true if successful, false otherwise.
-     */
     buyStock(symbol: string, quantity: number, currentPrice: number): boolean {
-      const cost = currentPrice * quantity
+      // All calculations are done in paise
+      const priceInPaise = Math.round(currentPrice * 100)
+      const costInPaise = priceInPaise * quantity
 
-      // Check 1: Insufficient Funds
-      if (cost > this.cash) {
+      if (costInPaise > this.cash) {
         console.error('Trade failed: Insufficient funds.')
         return false
       }
 
-      // Execute Trade
-      this.cash -= cost
+      this.cash -= costInPaise
 
       if (this.holdings[symbol]) {
         this.holdings[symbol].quantity += quantity
@@ -81,22 +75,18 @@ export const usePortfolioStore = defineStore('portfolio', {
         console.error('Trade failed: Stock not held.')
         return false
       }
-
-      const holding = this.holdings[symbol]
-
-      // Check 2: Do we have enough shares?
-      if (quantity > holding.quantity) {
+      if (quantity > this.holdings[symbol].quantity) {
         console.error('Trade failed: Not enough shares to sell.')
         return false
       }
 
-      // Execute Trade
-      const proceeds = currentPrice * quantity
-      this.cash += proceeds
-      holding.quantity -= quantity
+      // Execute Trade All calculations are done in paise
+      const priceInPaise = Math.round(currentPrice * 100)
+      const proceedsInPaise = priceInPaise * quantity
+      this.cash += proceedsInPaise
+      this.holdings[symbol].quantity -= quantity
 
-      // Cleanup: Remove the holding object if quantity is 0
-      if (holding.quantity === 0) {
+      if (this.holdings[symbol].quantity === 0) {
         delete this.holdings[symbol]
       }
       return true

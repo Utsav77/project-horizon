@@ -1,18 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { usePortfolioStore } from '@/stores/portfolioStore'
+import { useCurrency } from '@/composables/useCurrency'
 
 const portfolioStore = usePortfolioStore()
+const { formatPaiseAsCurrency } = useCurrency()
 
-// Helper to format currency
-const formatCurrency = (value: number) => {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-  }).format(value)
-}
-
-// We use the store's getters for these values
+// These getters now return integers (paise)
 const totalValue = computed(() => portfolioStore.totalPortfolioValue)
 const cashBalance = computed(() => portfolioStore.cash)
 const holdingsValue = computed(() => portfolioStore.totalHoldingsValue)
@@ -22,19 +16,19 @@ const holdingsValue = computed(() => portfolioStore.totalHoldingsValue)
   <div class="portfolio-summary">
     <div class="summary-item total">
       <h3>Net Worth</h3>
-      <p class="value big">{{ formatCurrency(totalValue) }}</p>
+      <p class="value big">{{ formatPaiseAsCurrency(totalValue) }}</p>
     </div>
 
     <div class="divider"></div>
 
     <div class="summary-item">
       <h3>Cash Balance</h3>
-      <p class="value">{{ formatCurrency(cashBalance) }}</p>
+      <p class="value">{{ formatPaiseAsCurrency(cashBalance) }}</p>
     </div>
 
     <div class="summary-item">
       <h3>Holdings Value</h3>
-      <p class="value">{{ formatCurrency(holdingsValue) }}</p>
+      <p class="value">{{ formatPaiseAsCurrency(holdingsValue) }}</p>
     </div>
   </div>
 </template>
