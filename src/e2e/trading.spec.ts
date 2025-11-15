@@ -24,10 +24,15 @@ test.describe('Trading Dashboard E2E Flow', () => {
     // 1. Go to the app
     await page.goto('/')
 
+    // --- FIX: WAIT FOR THE APP TO BE TRULY READY ---
+    // Wait for the WebSocket to connect, which we know has happened
+    // when the status banner is no longer rendered (v-if="status !== 'connected'")
+    // We give this a longer timeout, as the CI environment can be slow.
+    await expect(page.locator('.status-banner')).toBeHidden({ timeout: 15000 })
+
     // 2. Wait for the app to be ready by checking for the stock in the watchlist
-    await expect(page.getByRole('listitem').filter({ hasText: stockToTest })).toBeVisible({
-      timeout: 10000,
-    })
+    // Now that we know the app is connected, this should pass.
+    await expect(page.getByRole('listitem').filter({ hasText: stockToTest })).toBeVisible()
 
     // 3. Select the stock
     await page.getByRole('listitem').filter({ hasText: stockToTest }).click()
@@ -67,7 +72,9 @@ test.describe('Trading Dashboard E2E Flow', () => {
     // Check that the cash balance updated correctly
     await expect(cashLocator).toHaveText(formatToINR(expectedNewCash))
 
+    // ---- Click the 'Sell' tab to make the 'Shares Owned' row visible ----
     await page.getByRole('button', { name: 'Sell' }).click()
+    // ----------------------------------------------------------------------
 
     // Check that the shares owned updated
     const sharesLocator = page
