@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { useMarketDataStore } from '@/stores/marketDataStore'
 import { computed } from 'vue'
+import { useCurrency } from '@/composables/useCurrency'
 
 const marketStore = useMarketDataStore()
+const { formatAsCurrency } = useCurrency()
 
 const tickerStocks = computed(() => marketStore.stocksAsArray)
 </script>
@@ -12,7 +14,7 @@ const tickerStocks = computed(() => marketStore.stocksAsArray)
     <div class="ticker-track">
       <div v-for="stock in tickerStocks" :key="stock.symbol" class="ticker-item">
         <span class="symbol">{{ stock.symbol }}</span>
-        <span class="price">{{ stock.price.toFixed(2) }}</span>
+        <span class="price">{{ formatAsCurrency(stock.price) }}</span>
       </div>
     </div>
   </div>

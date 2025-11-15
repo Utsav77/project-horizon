@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useMarketDataStore } from '@/stores/marketDataStore'
-import { useUiStore } from '@/stores/uiStore' // 1. Import the new UI store
+import { useUiStore } from '@/stores/uiStore'
+import { useCurrency } from '@/composables/useCurrency'
 
 const marketStore = useMarketDataStore()
-const uiStore = useUiStore() // 2. Get the UI store instance
+const uiStore = useUiStore()
+const { formatAsCurrency } = useCurrency()
 
 const watchlistStocks = computed(() => marketStore.stocksAsArray)
 
 function selectStock(symbol: string) {
-  // 3. Call the action to update the global state
   uiStore.selectSymbol(symbol)
 }
 </script>
@@ -26,7 +27,7 @@ function selectStock(symbol: string) {
       >
         <div class="symbol-info">
           <span class="symbol">{{ stock.symbol }}</span>
-          <span class="price">${{ stock.price.toFixed(2) }}</span>
+          <span class="price">{{ formatAsCurrency(stock.price) }}</span>
         </div>
         <div class="change-info">
           <span :class="stock.changePercent >= 0 ? 'positive' : 'negative'">
