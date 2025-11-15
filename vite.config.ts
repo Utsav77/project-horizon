@@ -2,7 +2,6 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [vue()],
   resolve: {
@@ -16,5 +15,6 @@ export default defineConfig({
     deps: {
       inline: ['pinia'],
     },
+    exclude: ['node_modules', 'dist', '.git', '.cache', 'src/e2e/**'],
   },
 })

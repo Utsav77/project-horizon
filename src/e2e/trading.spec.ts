@@ -24,15 +24,18 @@ test.describe('Trading Dashboard E2E Flow', () => {
     // 1. Go to the app
     await page.goto('/')
 
-    // --- FIX: WAIT FOR THE APP TO BE TRULY READY ---
+    // --- STEP 1: Wait for the connection ---
     // Wait for the WebSocket to connect, which we know has happened
     // when the status banner is no longer rendered (v-if="status !== 'connected'")
-    // We give this a longer timeout, as the CI environment can be slow.
     await expect(page.locator('.status-banner')).toBeHidden({ timeout: 15000 })
 
-    // 2. Wait for the app to be ready by checking for the stock in the watchlist
-    // Now that we know the app is connected, this should pass.
-    await expect(page.getByRole('listitem').filter({ hasText: stockToTest })).toBeVisible()
+    // --- STEP 2: Wait for the first message ---
+    // Now that we're connected, wait for the first piece of data ("INFY")
+    // to arrive from the WebSocket and be rendered. We give this a
+    // generous timeout as well.
+    await expect(page.getByRole('listitem').filter({ hasText: stockToTest })).toBeVisible({
+      timeout: 10000,
+    })
 
     // 3. Select the stock
     await page.getByRole('listitem').filter({ hasText: stockToTest }).click()
