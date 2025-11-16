@@ -4,7 +4,7 @@ import TickerBar from '@/components/TickerBar.vue'
 import ConnectionStatus from '@/components/ConnectionStatus.vue' // 1. Import it
 import { useWebSocket } from '@/composables/useWebSocket'
 
-useWebSocket('ws://localhost:8080')
+useWebSocket()
 </script>
 
 <template>

@@ -16,6 +16,11 @@
        which is critical for a financial/trading application handling
        sensitive user data."
   -->
+    <!-- 
+    NOTE: frame-ancestors is NOT included here because it only works
+    via HTTP headers, not meta tags. We'll add it in the server config.
+    See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/frame-ancestors
+  -->
     <meta
       http-equiv="Content-Security-Policy"
       content="
@@ -28,7 +33,6 @@
       object-src 'none';
       base-uri 'self';
       form-action 'self';
-      frame-ancestors 'none';
       upgrade-insecure-requests;
     "
     />
