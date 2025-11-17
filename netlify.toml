@@ -22,7 +22,7 @@
       default-src 'self';
       script-src 'self' https://cdnjs.cloudflare.com;
       style-src 'self' 'unsafe-inline';
-      connect-src 'self' wss://*.yourdomain.com https://api.yourdomain.com ws://localhost:8080;
+      connect-src 'self' wss://project-horizon-ws.onrender.com https://project-horizon-ws.onrender.com ws://localhost:8080;
       img-src 'self' data: https:;
       font-src 'self' data:;
       object-src 'none';
