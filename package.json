@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "concurrently \"vite\" \"npm run ws\"",
-    "build": "run-p type-check \"build-only {@}\" --",
+    "build": "vue-tsc --build --force && vite build",
     "preview": "vite preview",
     "build-only": "vite build",
     "type-check": "vue-tsc --build --force",
@@ -21,9 +21,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "test:e2e:headed": "playwright test --headed",
-    "test:e2e:report": "playwright show-report",
-    "prepare": "node -e \"try { require('husky').install() } catch (e) {}\""
+    "test:e2e:report": "playwright show-report"
   },
   "dependencies": {
     "echarts": "^6.0.0",
