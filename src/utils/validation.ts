@@ -26,7 +26,7 @@ export class ValidationError extends Error {
 export const TRADING_LIMITS = {
   // Stock symbol rules
   SYMBOL_MIN_LENGTH: 1,
-  SYMBOL_MAX_LENGTH: 5,
+  SYMBOL_MAX_LENGTH: 10,
 
   // Quantity limits
   MIN_QUANTITY: 1,
@@ -48,8 +48,8 @@ export const TRADING_LIMITS = {
  * Validation regex patterns
  */
 const PATTERNS = {
-  // Stock symbol: 1-5 uppercase letters only
-  STOCK_SYMBOL: /^[A-Z]{1,5}$/,
+  // Stock symbol: 1-10 uppercase letters only
+  STOCK_SYMBOL: /^[A-Z]{1,10}$/,
 
   // Positive integer
   POSITIVE_INTEGER: /^\d+$/,
@@ -66,7 +66,7 @@ const PATTERNS = {
  * Validates a stock symbol
  *
  * Rules:
- * - Must be 1-5 characters
+ * - Must be 1-10 characters
  * - Only uppercase letters
  * - No spaces, numbers, or special characters
  *

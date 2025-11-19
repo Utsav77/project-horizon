@@ -20,6 +20,7 @@ describe('validateStockSymbol', () => {
     expect(() => validateStockSymbol('GOOGL')).not.toThrow()
     expect(() => validateStockSymbol('A')).not.toThrow()
     expect(() => validateStockSymbol('TSLA')).not.toThrow()
+    expect(() => validateStockSymbol('ABCDEF')).not.toThrow()
   })
 
   it('should reject lowercase symbols', () => {
@@ -39,8 +40,8 @@ describe('validateStockSymbol', () => {
   })
 
   it('should reject symbols that are too long', () => {
-    expect(() => validateStockSymbol('TOOLONG')).toThrow(ValidationError)
-    expect(() => validateStockSymbol('ABCDEF')).toThrow(ValidationError)
+    expect(() => validateStockSymbol('GREATERTHAN10')).toThrow(ValidationError)
+    expect(() => validateStockSymbol('TOOLONGGGGG')).toThrow(ValidationError)
   })
 
   it('should reject empty symbols', () => {
