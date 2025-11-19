@@ -32,4 +32,13 @@ header {
   width: 100vw; /* Force full viewport width */
   overflow: hidden; /* Prevent double scrollbars */
 }
+
+@media (max-width: 1024px) {
+  .app-container {
+    height: auto; /* Allow container to grow with content */
+    min-height: 100vh; /* Ensure it covers at least the full screen */
+    overflow-y: auto; /* Enable native window scrolling */
+    overflow-x: auto;
+  }
+}
 </style>

@@ -36,4 +36,34 @@ import TradeExecutionPanel from '@/components/TradeExecutionPanel.vue'
   overflow-y: auto; /* Only the center part should scroll if needed */
   border-right: 1px solid #333;
 }
+
+@media (max-width: 1024px) {
+  .dashboard-layout {
+    flex-direction: column; /* Stack panels vertically */
+    height: auto; /* Let height grow naturally */
+    overflow: visible; /* Disable internal clipping */
+  }
+
+  .center-content {
+    border-right: none; /* Remove side borders */
+    border-bottom: 1px solid #333;
+    overflow: visible; /* Disable internal scroll */
+    order: -1; /* Optional: Move Chart/Summary to top on mobile */
+    padding: 16px;
+  }
+
+  .panel-watchlist {
+    width: 100%; /* Full width */
+    height: 300px; /* Fixed height for scrolling list */
+    border-right: none;
+    border-bottom: 1px solid #333;
+    overflow-y: auto;
+  }
+
+  .panel-trade {
+    width: 100%; /* Full width */
+    border-left: none;
+    border-top: 1px solid #333;
+  }
+}
 </style>
