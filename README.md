@@ -141,3 +141,16 @@ npm run test:e2e -- --headed
 # View the latest E2E test report
 
 npm run test:e2e:report
+
+## Troubleshooting
+
+### WebSocket Connection Issues
+
+- Ensure both servers are running
+- Check firewall settings for port 8080
+- Try `npm run dev -- --host` if on WSL
+
+### Build Errors
+
+- Clear node_modules: `rm -rf node_modules && npm install`
+- Check Node version: `node -v` (requires 20+)
