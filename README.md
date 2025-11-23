@@ -3,13 +3,11 @@
 > A production-grade real-time trading dashboard built with Vue 3, demonstrating enterprise-level frontend architecture, comprehensive testing, and full-stack deployment.
 
 [![Live Demo](https://img.shields.io/badge/demo-live-brightgreen)](https://project-horizon.netlify.app/)
-[![Netlify Status](https://api.netlify.com/api/v1/badges/YOUR-BADGE-ID/deploy-status)](https://app.netlify.com/sites/project-horizon/deploys)
+[![Netlify Status](https://api.netlify.com/api/v1/badges/1f292982-a59b-419b-abd4-27b1b6869598/deploy-status)](https://app.netlify.com/projects/project-horizon/deploys)
 
 **🔗 [Live Demo](https://project-horizon.netlify.app/)** | **📂 [GitHub Repository](https://github.com/Utsav77/project-horizon)**
 
-![Project Horizon Dashboard](https://via.placeholder.com/1200x600/0f172a/3b82f6?text=Project+Horizon+Dashboard)
-
----
+## ![Project Horizon Dashboard](./public/screenshots/dashboard.png)
 
 ## 🎯 Project Overview
 
@@ -440,11 +438,11 @@ MIT License - feel free to use this project for learning purposes.
 
 ## 👤 Author
 
-**Your Name**
+**Utsab Kumar Agrawal**
 
 - GitHub: [@Utsav77](https://github.com/Utsav77)
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/yourprofile)
-- Portfolio: [Your Portfolio](https://yourportfolio.com)
+- LinkedIn: [Your LinkedIn](https://linkedin.com/in/utsab-kumar-agrawal)
+<!-- - Portfolio: [Your Portfolio](https://yourportfolio.com) -->
 
 ---
 
@@ -461,16 +459,14 @@ MIT License - feel free to use this project for learning purposes.
 
 ### Dashboard View
 
-![Dashboard](https://via.placeholder.com/1200x600/0f172a/3b82f6?text=Dashboard+View)
+![Dashboard](./public/screenshots/dashboard.png)
 
 ### Trading Panel
 
-![Trading](https://via.placeholder.com/600x400/0f172a/42d392?text=Trading+Panel)
-
-### Portfolio Holdings
-
-![Portfolio](https://via.placeholder.com/600x400/0f172a/f59e0b?text=Portfolio+Holdings)
-
+<div align="center">
+  <img src="./public/screenshots/buy-trade.png" alt="Buy Trade" width="45%" />
+  <img src="./public/screenshots/sell-trade.png" alt="Sell Trade" width="45%" />
+</div>
 ---
 
 ## 🎯 Interview Talking Points
