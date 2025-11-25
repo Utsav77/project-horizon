@@ -441,8 +441,8 @@ MIT License - feel free to use this project for learning purposes.
 **Utsab Kumar Agrawal**
 
 - GitHub: [@Utsav77](https://github.com/Utsav77)
-- LinkedIn: [Your LinkedIn](https://linkedin.com/in/utsab-kumar-agrawal)
-<!-- - Portfolio: [Your Portfolio](https://yourportfolio.com) -->
+- LinkedIn: [utsab-kumar-agrawal](https://linkedin.com/in/utsab-kumar-agrawal)
+- Portfolio: [Utsab Agrawal](https://utsaba.netlify.app)
 
 ---
 
