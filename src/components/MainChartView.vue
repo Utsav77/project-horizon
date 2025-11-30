@@ -13,7 +13,6 @@ import { CanvasRenderer } from 'echarts/renderers'
 import { useMarketDataStore } from '@/stores/marketDataStore'
 import { useUiStore } from '@/stores/uiStore'
 
-// --- ECharts Registration ---
 echarts.use([
   TitleComponent,
   TooltipComponent,
@@ -23,7 +22,6 @@ echarts.use([
   CanvasRenderer,
 ])
 
-// --- Store and State ---
 const marketStore = useMarketDataStore()
 const uiStore = useUiStore()
 const chartDom = ref<HTMLElement | null>(null)
@@ -52,29 +50,44 @@ const currentStockChange = computed(() => {
   return { percent, absolute }
 })
 
-// --- Chart Initialization ---
+// Initialize chart with responsive configuration
 function initChart() {
   if (chartDom.value) {
     chartInstance.value = echarts.init(chartDom.value, 'dark')
+
+    // Responsive grid configuration
+    const isMobile = window.innerWidth < 640
+    const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024
+
     chartInstance.value.setOption({
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'axis',
         backgroundColor: '#2a2a2a',
         borderColor: '#333',
-        textStyle: { color: '#fff' },
+        textStyle: {
+          color: '#fff',
+          fontSize: isMobile ? 12 : 14
+        },
       },
       xAxis: {
         type: 'category',
         data: [],
         axisLine: { lineStyle: { color: '#a0a0a0' } },
-        axisLabel: { color: '#a0a0a0' },
+        axisLabel: {
+          color: '#a0a0a0',
+          fontSize: isMobile ? 10 : 12,
+          interval: isMobile ? 'auto' : 0
+        },
       },
       yAxis: {
         type: 'value',
         scale: true,
         axisLine: { lineStyle: { color: '#a0a0a0' } },
-        axisLabel: { color: '#a0a0a0' },
+        axisLabel: {
+          color: '#a0a0a0',
+          fontSize: isMobile ? 10 : 12
+        },
         splitLine: { lineStyle: { color: '#333' } },
       },
       series: [
@@ -84,38 +97,59 @@ function initChart() {
           type: 'line',
           smooth: true,
           showSymbol: false,
-          lineStyle: { color: '#007bff', width: 2 },
+          lineStyle: { color: '#007bff', width: isMobile ? 2 : 3 },
+          areaStyle: {
+            color: {
+              type: 'linear',
+              x: 0,
+              y: 0,
+              x2: 0,
+              y2: 1,
+              colorStops: [
+                { offset: 0, color: 'rgba(0, 123, 255, 0.3)' },
+                { offset: 1, color: 'rgba(0, 123, 255, 0.05)' }
+              ]
+            }
+          }
         },
       ],
-      grid: { left: '50px', right: '20px', bottom: '50px', top: '20px' },
+      grid: {
+        left: isMobile ? '40px' : '50px',
+        right: isMobile ? '10px' : '20px',
+        bottom: isMobile ? '30px' : '50px',
+        top: isMobile ? '10px' : '20px'
+      },
     })
   }
 }
 
-// --- Lifecycle Hooks ---
+// Handle window resize
+const handleResize = () => {
+  if (chartInstance.value) {
+    chartInstance.value.resize()
+    // Update grid configuration on resize
+    initChart()
+  }
+}
+
 onMounted(() => {
   initChart()
+  window.addEventListener('resize', handleResize)
 })
 
 onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
   chartInstance.value?.dispose()
 })
 
-// --- [ THE NEW, SINGLE WATCH ] ---
-// We watch the history array for the selected symbol
+// Watch history changes
 watch(
   () => marketStore.getStockHistory(chartSymbol.value),
   (newHistory) => {
     if (!chartInstance.value) {
-      return // Chart not ready
+      return
     }
 
-    // This one function now handles BOTH:
-    // 1. New stock selection (the history array is completely replaced)
-    // 2. New price tick (a new item is pushed to the history array)
-    //
-    // By using setOption, we update the data and x-axis labels together,
-    // which is more robust and solves the error.
     chartInstance.value.setOption({
       xAxis: {
         data: newHistory.map((_, index) => index),
@@ -129,12 +163,10 @@ watch(
     })
   },
   {
-    deep: true, // This is crucial. It tells Vue to watch for items being added/removed from the array.
-    immediate: true, // This runs the watch handler immediately on load to populate the initial chart.
+    deep: true,
+    immediate: true,
   },
 )
-
-// [ The second 'watch' on price that caused the 'appendData' error has been removed ]
 </script>
 
 <template>
@@ -153,8 +185,8 @@ watch(
           class="price-change"
           :class="currentStockChange.percent >= 0 ? 'text-success' : 'text-danger'"
         >
-          {{ currentStockChange.absolute.toFixed(2) }}
-          ({{ currentStockChange.percent.toFixed(2) }}%)
+          {{ currentStockChange.absolute >= 0 ? '+' : '' }}{{ currentStockChange.absolute.toFixed(2) }}
+          ({{ currentStockChange.percent >= 0 ? '+' : '' }}{{ currentStockChange.percent.toFixed(2) }}%)
         </p>
       </div>
     </header>
@@ -164,7 +196,9 @@ watch(
 </template>
 
 <style scoped>
-/* Your existing styles are perfect for the dark theme */
+/* ============================================
+   CHART CONTAINER
+   ============================================ */
 .chart-view-container {
   display: flex;
   flex-direction: column;
@@ -173,72 +207,145 @@ watch(
   background-color: #1e1e1e;
   color: #fff;
   padding: 24px;
+  border-radius: 8px;
 }
 
+/* Header */
 .chart-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem;
 }
+
+.asset-info {
+  flex: 1;
+  min-width: 200px;
+}
+
 .asset-symbol {
   font-size: 2rem;
-  font-weight: 600;
-  margin: 0;
+  font-weight: 700;
+  margin: 0 0 0.25rem 0;
+  letter-spacing: 1px;
 }
+
 .asset-name {
   font-size: 1rem;
   color: #a0a0a0;
   margin: 0;
 }
+
 .asset-price {
   text-align: right;
+  min-width: 150px;
 }
+
 .current-price {
   font-size: 2rem;
-  font-weight: 600;
-  margin: 0;
+  font-weight: 700;
+  margin: 0 0 0.25rem 0;
+  font-variant-numeric: tabular-nums;
 }
+
 .price-change {
   font-size: 1rem;
+  font-weight: 600;
   margin: 0;
+  font-variant-numeric: tabular-nums;
 }
+
 .text-success {
   color: #42d392;
 }
+
 .text-danger {
   color: #ff4d4f;
 }
 
+/* Chart Element */
 .chart-main {
   width: 100%;
-  height: 400px;
-  /* 4. This background color is the
-    fallback for the chart
-  */
+  height: 450px;
   background-color: #1e1e1e;
-  border-radius: 4px;
+  border-radius: 8px;
   margin-bottom: 1rem;
 }
 
-.chart-controls {
-  display: flex;
-  gap: 0.5rem;
+/* ============================================
+   TABLET (641px - 1023px)
+   ============================================ */
+@media (max-width: 1023px) and (min-width: 641px) {
+  .chart-view-container {
+    padding: 20px;
+  }
+
+  .chart-main {
+    height: 380px;
+  }
+
+  .asset-symbol {
+    font-size: 1.75rem;
+  }
+
+  .current-price {
+    font-size: 1.75rem;
+  }
 }
-.time-range-btn {
-  padding: 0.5rem 1rem;
-  border: 1px solid #333;
-  background-color: #2a2a2a;
-  color: #fff;
-  border-radius: 20px;
-  cursor: pointer;
-  font-weight: 500;
+
+/* ============================================
+   MOBILE (< 640px)
+   ============================================ */
+@media (max-width: 640px) {
+  .chart-view-container {
+    padding: 16px;
+  }
+
+  .chart-header {
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .asset-price {
+    text-align: left;
+    width: 100%;
+  }
+
+  .asset-symbol {
+    font-size: 1.5rem;
+  }
+
+  .asset-name {
+    font-size: 0.875rem;
+  }
+
+  .current-price {
+    font-size: 1.75rem;
+  }
+
+  .price-change {
+    font-size: 0.95rem;
+  }
+
+  .chart-main {
+    height: 300px;
+    margin-bottom: 0.5rem;
+  }
 }
-.time-range-btn:hover {
-  background-color: #333;
-}
-.time-range-btn.active {
-  background-color: #007bff;
-  border-color: #007bff;
+
+/* ============================================
+   LANDSCAPE MOBILE
+   ============================================ */
+@media (max-height: 640px) and (orientation: landscape) {
+  .chart-main {
+    height: 250px;
+  }
+
+  .chart-header {
+    margin-bottom: 0.75rem;
+  }
 }
 </style>

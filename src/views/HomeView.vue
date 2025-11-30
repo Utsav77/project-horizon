@@ -7,63 +7,172 @@ import TradeExecutionPanel from '@/components/TradeExecutionPanel.vue'
 
 <template>
   <main class="dashboard-layout">
-    <WatchlistPanel />
+    <!-- Watchlist Panel (Left Sidebar on desktop) -->
+    <aside class="panel-watchlist">
+      <WatchlistPanel />
+    </aside>
 
+    <!-- Center Content (Portfolio + Chart) -->
     <div class="center-content">
       <PortfolioSummary />
       <MainChartView />
     </div>
 
-    <TradeExecutionPanel />
+    <!-- Trade Execution Panel (Right Sidebar on desktop) -->
+    <aside class="panel-trade">
+      <TradeExecutionPanel />
+    </aside>
   </main>
 </template>
 
 <style scoped>
+/* ============================================
+   DESKTOP LAYOUT (default)
+   ============================================ */
 .dashboard-layout {
   display: flex;
-  flex-direction: row; /* Explicitly set row */
-  height: 100%; /* Fill the remaining height from App.vue */
+  flex-direction: row;
+  height: 100%;
   width: 100%;
   background-color: #121212;
-  overflow: hidden; /* Stop the whole page from scrolling */
+  overflow: hidden;
 }
 
+/* Left Panel - Watchlist */
+.panel-watchlist {
+  width: 300px;
+  flex-shrink: 0;
+  background-color: #1e1e1e;
+  border-right: 1px solid #333;
+  overflow-y: auto;
+  transition: transform 0.3s ease;
+}
+
+/* Center Content - Main Chart & Portfolio Summary */
 .center-content {
-  flex-grow: 1; /* Take up all available space */
+  flex-grow: 1;
   display: flex;
   flex-direction: column;
   padding: 24px;
-  overflow-y: auto; /* Only the center part should scroll if needed */
-  border-right: 1px solid #333;
+  overflow-y: auto;
+  background-color: #1e1e1e;
 }
 
-@media (max-width: 1024px) {
+/* Right Panel - Trade Execution */
+.panel-trade {
+  width: 300px;
+  flex-shrink: 0;
+  background-color: #1e1e1e;
+  border-left: 1px solid #333;
+  overflow-y: auto;
+}
+
+/* ============================================
+   TABLET LAYOUT (641px - 1023px)
+   ============================================ */
+@media (max-width: 1023px) {
   .dashboard-layout {
-    flex-direction: column; /* Stack panels vertically */
-    height: auto; /* Let height grow naturally */
-    overflow: visible; /* Disable internal clipping */
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
   }
 
-  .center-content {
-    border-right: none; /* Remove side borders */
-    border-bottom: 1px solid #333;
-    overflow: visible; /* Disable internal scroll */
-    order: -1; /* Optional: Move Chart/Summary to top on mobile */
-    padding: 16px;
-  }
-
+  /* Watchlist becomes horizontal scrolling ticker */
   .panel-watchlist {
-    width: 100%; /* Full width */
-    height: 300px; /* Fixed height for scrolling list */
+    width: 100%;
+    height: auto;
+    max-height: 250px;
     border-right: none;
     border-bottom: 1px solid #333;
-    overflow-y: auto;
+    order: 1;
+  }
+
+  /* Center content takes full width */
+  .center-content {
+    width: 100%;
+    padding: 16px;
+    border-right: none;
+    overflow: visible;
+    order: 2;
+  }
+
+  /* Trade panel takes full width */
+  .panel-trade {
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid #333;
+    padding: 16px;
+    order: 3;
+  }
+}
+
+/* ============================================
+   MOBILE LAYOUT (< 640px)
+   ============================================ */
+@media (max-width: 640px) {
+  /* Mobile Menu - Watchlist as Drawer */
+  .panel-watchlist {
+    position: fixed;
+    top: 60px; /* Below mobile header */
+    left: -100%;
+    width: 280px;
+    height: calc(100vh - 60px);
+    max-height: none;
+    z-index: 999;
+    transition: left 0.3s ease;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Show watchlist when menu is open */
+  .mobile-menu-open .panel-watchlist {
+    left: 0;
+  }
+
+  /* Overlay when mobile menu is open */
+  .mobile-menu-open::before {
+    content: '';
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 998;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* Center content adjustments */
+  .center-content {
+    padding: 12px;
+    min-height: 60vh;
+  }
+
+  /* Trade panel as bottom sheet */
+  .panel-trade {
+    position: sticky;
+    bottom: 0;
+    padding: 12px;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* ============================================
+   LANDSCAPE MOBILE (< 640px height)
+   ============================================ */
+@media (max-height: 640px) and (orientation: landscape) {
+  .center-content {
+    min-height: auto;
   }
 
   .panel-trade {
-    width: 100%; /* Full width */
-    border-left: none;
-    border-top: 1px solid #333;
+    position: relative;
+    border-radius: 8px;
   }
 }
 </style>
