@@ -15,8 +15,14 @@ function selectStock(symbol: string) {
 
   // Close mobile menu after selection
   if (window.innerWidth < 640) {
-    const dashboardLayout = document.querySelector('.dashboard-layout')
-    dashboardLayout?.classList.remove('mobile-menu-open')
+    closeMobileMenu()
+  }
+}
+
+function closeMobileMenu() {
+  const dashboardLayout = document.querySelector('.dashboard-layout')
+  if (dashboardLayout) {
+    dashboardLayout.classList.remove('mobile-menu-open')
   }
 }
 </script>
@@ -25,12 +31,16 @@ function selectStock(symbol: string) {
   <div class="watchlist-container">
     <div class="watchlist-header">
       <h2>Watchlist</h2>
-      <button
-        class="close-btn hide-desktop"
-        @click="() => document.querySelector('.dashboard-layout')?.classList.remove('mobile-menu-open')"
-        aria-label="Close menu"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <button class="close-btn hide-desktop" @click="closeMobileMenu" aria-label="Close menu">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
           <line x1="18" y1="6" x2="6" y2="18"></line>
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
@@ -50,10 +60,7 @@ function selectStock(symbol: string) {
           <span class="price">{{ formatAsCurrency(stock.price) }}</span>
         </div>
         <div class="change-info">
-          <span
-            class="change-badge"
-            :class="stock.changePercent >= 0 ? 'positive' : 'negative'"
-          >
+          <span class="change-badge" :class="stock.changePercent >= 0 ? 'positive' : 'negative'">
             {{ stock.changePercent >= 0 ? '+' : '' }}{{ stock.changePercent.toFixed(2) }}%
           </span>
         </div>
@@ -108,6 +115,10 @@ function selectStock(symbol: string) {
 
 .close-btn:hover {
   background: rgba(255, 255, 255, 0.1);
+}
+
+.close-btn svg {
+  pointer-events: none;
 }
 
 /* Stock List */
