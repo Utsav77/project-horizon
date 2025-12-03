@@ -10,7 +10,7 @@ const PORT = process.env.PORT || 8080
 const PRICE_UPDATE_INTERVAL = 1000 // 1 second
 
 // ============================================
-// STOCK DATA
+// STOCK DATA (15 Stocks - Added 10 more)
 // ============================================
 
 // Indian stock market stocks with base prices
@@ -20,6 +20,16 @@ const stocks = {
   HDFCBANK: { symbol: 'HDFCBANK', price: 1500.0, basePrice: 1500.0 },
   INFY: { symbol: 'INFY', price: 1600.0, basePrice: 1600.0 },
   ICICIBANK: { symbol: 'ICICIBANK', price: 950.0, basePrice: 950.0 },
+  SBIN: { symbol: 'SBIN', price: 780.0, basePrice: 780.0 },
+  BHARTIARTL: { symbol: 'BHARTIARTL', price: 1580.0, basePrice: 1580.0 },
+  ITC: { symbol: 'ITC', price: 465.0, basePrice: 465.0 },
+  HINDUNILVR: { symbol: 'HINDUNILVR', price: 2385.0, basePrice: 2385.0 },
+  KOTAKBANK: { symbol: 'KOTAKBANK', price: 1720.0, basePrice: 1720.0 },
+  AXISBANK: { symbol: 'AXISBANK', price: 1085.0, basePrice: 1085.0 },
+  LT: { symbol: 'LT', price: 3650.0, basePrice: 3650.0 },
+  MARUTI: { symbol: 'MARUTI', price: 12500.0, basePrice: 12500.0 },
+  WIPRO: { symbol: 'WIPRO', price: 575.0, basePrice: 575.0 },
+  SUNPHARMA: { symbol: 'SUNPHARMA', price: 1685.0, basePrice: 1685.0 },
 }
 
 // ============================================
@@ -188,7 +198,8 @@ console.log('========================================')
 console.log(`📡 Port: ${PORT}`)
 console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`)
 console.log(`🔗 Local URL: ws://localhost:${PORT}`)
-console.log(`📊 Stocks: ${Object.keys(stocks).join(', ')}`)
+console.log(`📊 Total Stocks: ${Object.keys(stocks).length}`) // Updated to show count
+console.log(`📈 Stocks: ${Object.keys(stocks).join(', ')}`)
 console.log(`⏱️  Update Interval: ${PRICE_UPDATE_INTERVAL}ms`)
 console.log('========================================')
 console.log('Waiting for connections...')

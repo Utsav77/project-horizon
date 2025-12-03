@@ -35,7 +35,7 @@ const tickerStocks = computed(() => marketStore.stocksAsArray)
   display: inline-block;
   white-space: nowrap;
   /* Apply the animation */
-  animation: ticker-scroll 30s linear infinite;
+  animation: ticker-scroll 60s linear infinite;
 }
 
 .ticker-track:hover {
