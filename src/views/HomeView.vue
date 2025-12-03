@@ -3,10 +3,20 @@ import WatchlistPanel from '@/components/WatchlistPanel.vue'
 import MainChartView from '@/components/MainChartView.vue'
 import PortfolioSummary from '@/components/PortfolioSummary.vue'
 import TradeExecutionPanel from '@/components/TradeExecutionPanel.vue'
+
+function closeMenu() {
+  const layout = document.querySelector('.dashboard-layout')
+  if (layout) {
+    layout.classList.remove('mobile-menu-open')
+  }
+}
 </script>
 
 <template>
   <main class="dashboard-layout">
+    <!-- Mobile Overlay (closes menu when clicked) -->
+    <div class="mobile-overlay" @click="closeMenu"></div>
+
     <!-- Watchlist Panel (Left Sidebar on desktop) -->
     <aside class="panel-watchlist">
       <WatchlistPanel />
@@ -36,6 +46,29 @@ import TradeExecutionPanel from '@/components/TradeExecutionPanel.vue'
   width: 100%;
   background-color: #121212;
   overflow: hidden;
+  position: relative; /* For absolute positioning of overlay */
+}
+
+/* Mobile Overlay (hidden by default) */
+.mobile-overlay {
+  display: none;
+  position: fixed;
+  top: 60px; /* Below mobile header */
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 998;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* Show overlay when mobile menu is open */
+.mobile-menu-open .mobile-overlay {
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* Left Panel - Watchlist */
@@ -126,24 +159,6 @@ import TradeExecutionPanel from '@/components/TradeExecutionPanel.vue'
   /* Show watchlist when menu is open */
   .mobile-menu-open .panel-watchlist {
     left: 0;
-  }
-
-  /* Overlay when mobile menu is open */
-  .mobile-menu-open::before {
-    content: '';
-    position: fixed;
-    top: 60px;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.6);
-    z-index: 998;
-    animation: fadeIn 0.3s ease;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
   }
 
   /* Center content adjustments */
