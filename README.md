@@ -371,7 +371,7 @@ project-horizon/
 
 - **Bundle Size**: ~245 KB (gzipped)
 - **Initial Load**: <2 seconds
-- **Lighthouse Score**: 90+
+- **Lighthouse Score**: 92+
 - **First Contentful Paint**: <1.5s
 - **Time to Interactive**: <3s
 - **WebSocket Latency**: <50ms
